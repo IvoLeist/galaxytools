@@ -6,10 +6,14 @@ This suite wraps the core MFA functionality, split into logical categories:
 * **Alignment:** `mfa_align`
 * **Validation:** `mfa_validate`, `mfa_validate_dictionary`, `mfa_find_oovs`
 * **Preparation Utilities:** `mfa_g2p`, `mfa_tokenize`, `mfa_remap_alignments`, `mfa_merge`
-  - `mfa_remap_dictionary` is excluded as I could not perform a functional test using a small sample locally.
+  - `mfa_remap_dictionary` is excluded as we could not perform a functional test using a small sample locally.
 * **Training & Adaptation:** `mfa_train`, `mfa_adapt`, `mfa_train_dictionary`, `mfa_train_g2p`, `mfa_train_lm`, `mfa_train_tokenizer`
-  - `mfa_train_ivector` is excluded for now as I could not wrap it properly
-* **Excluded:** `mfa_transcribe`, `mfa_transcribe_whisper` ([Whisper](https://usegalaxy.eu/?tool_id=toolshed.g2.bx.psu.edu/repos/bgruening/whisper/whisper) is available as a separate Galaxy tool), `mfa_diarize`
+  - `mfa_train_ivector` is excluded for now as we could not wrap it properly
+* **Excluded:** `mfa_transcribe`, `mfa_transcribe_whisper`, `mfa_diarize`.
+  [Whisper](https://usegalaxy.eu/?tool_id=toolshed.g2.bx.psu.edu/repos/bgruening/whisper/whisper)
+  and [WhisperX](https://usegalaxy.eu/?tool_id=toolshed.g2.bx.psu.edu/repos/bgruening/whisperx/whisperx)
+  are available as separate Galaxy tools for speech transcription, with WhisperX
+  additionally supporting speaker diarization.
 
 ### Technical Implementation & Scope
 
@@ -46,5 +50,5 @@ Run: python3 generate_test_data.py
 
 ### Testing Strategy
 
-- Synthetic Data: I created a Python script (generate_test_data.py) included in the repo to generate valid dummy data without copyright issues.
+- Synthetic Data: We created a Python script (generate_test_data.py) included in the repo to generate valid dummy data without copyright issues.
 - Optimization: Tests use small dictionaries (4 words) and robust noise-injected audio to ensure MFA's mathematical validation (LDA/MLLT) passes quickly without requiring massive datasets.
