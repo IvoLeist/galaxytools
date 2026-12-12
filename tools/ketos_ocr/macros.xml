@@ -690,7 +690,7 @@
                 <param argument="--batch-size" type="integer" min="1" value="64" label="Batch size"/>
                 <section name="input_dimensions" title="Input image dimensions" expanded="false">
                     <param argument="--height" type="integer" min="1" value="96" label="Input line height (pixels)" help="Target line height after normalization."/>
-                    <param argument="--max-width" type="integer" min="1" value="2560" label="Maximum line width (pixels)" help="Maximum accepted line width after height normalization during training and validation."/>
+                    <param argument="--max-width" type="integer" min="1" value="2560" label="Maximum line width (pixels)" help="Warning: If a line exceeds this width after resizing and padding, Kraken may silently replace it with another sample during training or validation. To keep longer lines, increase this limit or reduce the input line height."/>
                 </section>
                 <section name="optimization" title="Optimizer and scheduler" expanded="false">
                     <param argument="--weight-decay" type="float" min="0" value="0.01" label="Weight decay"/>
