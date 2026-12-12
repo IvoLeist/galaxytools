@@ -21,6 +21,11 @@
                 </conditional>
             </when>
         </xml>
+        <xml name="vgsl_sanitizer">
+            <sanitizer>
+                <valid initial="string.printable"><remove value="&apos;"/><remove value="&quot;"/><remove value="`"/></valid>
+            </sanitizer>
+        </xml>
     </macros>
     <expand macro="requirements">
         <requirement type="package" version="2.20.0">tensorboard</requirement>
@@ -45,7 +50,10 @@
             @STAGE_RECOGNITION_GROUND_TRUTH@
         #end if
 
-        @STAGE_INITIAL_MODEL@
+        #set $load_checkpoint = $train_opts.initialization.source == 'load' and $train_opts.initialization.model_options.model_type == 'checkpoint'
+        #if $load_checkpoint
+            ln -s '$train_opts.initialization.model' initial_model.ckpt &&
+        #end if
         mkdir -p model logs &&
 
         ketos_exit_code=0 &&
@@ -78,8 +86,12 @@
                     --spec '$train_opts.initialization.spec'
                 #end if
             #elif $train_opts.initialization.source == 'load'
-                #if $train_opts.initialization.model_type == 'checkpoint'
+                #if $load_checkpoint
                     --load 'initial_model.ckpt'
+                    #set $checkpoint_spec = str($train_opts.initialization.model_options.checkpoint_spec).strip()
+                    #if $checkpoint_spec and $checkpoint_spec != 'None'
+                        --spec '$checkpoint_spec'
+                    #end if
                 #else
                     --load '$train_opts.initialization.model'
                 #end if
@@ -201,16 +213,22 @@ $json.dumps($config, ensure_ascii=True)
                 </param>
                 <when value="new">
                     <param argument="--spec" type="text" value="" optional="true" label="VGSL network specification" help="Leave empty to use Kraken's default segmentation network. A custom specification must preserve both spatial dimensions; Kraken adds the output layer.">
-                        <sanitizer>
-                            <valid initial="string.printable"><remove value="&apos;"/><remove value="&quot;"/><remove value="`"/></valid>
-                        </sanitizer>
+                        <expand macro="vgsl_sanitizer"/>
                     </param>
                 </when>
                 <when value="load">
-                    <param name="model_type" type="select" label="Model file type">
-                        <option value="weights" selected="true">Weights (Safetensors or CoreML)</option>
-                        <option value="checkpoint">Checkpoint (.ckpt)</option>
-                    </param>
+                    <conditional name="model_options">
+                        <param name="model_type" type="select" label="Model file type">
+                            <option value="weights" selected="true">Weights (Safetensors or CoreML)</option>
+                            <option value="checkpoint">Checkpoint (.ckpt)</option>
+                        </param>
+                        <when value="weights"/>
+                        <when value="checkpoint">
+                            <param name="checkpoint_spec" argument="--spec" type="text" value="" optional="true" label="Original VGSL specification" help="For a checkpoint trained with a custom architecture, enter the original VGSL specification to avoid a channel mismatch caused by a potential upstream bug in Kraken. Leave empty for the default architecture.">
+                                <expand macro="vgsl_sanitizer"/>
+                            </param>
+                        </when>
+                    </conditional>
                     <param name="model" type="data" format="binary,safetensors" label="Segmentation model or checkpoint"/>
                     <param argument="--resize" type="select" label="Output class resizing">
                         <option value="fail" selected="true">Fail if model and training classes differ</option>
@@ -515,7 +533,9 @@ $json.dumps($config, ensure_ascii=True)
             <section name="train_opts">
                 <conditional name="initialization">
                     <param name="source" value="load"/>
-                    <param name="model_type" value="weights"/>
+                    <conditional name="model_options">
+                        <param name="model_type" value="weights"/>
+                    </conditional>
                     <param name="model" value="invalid_model.bin" ftype="binary"/>
                 </conditional>
                 <section name="stopping">
@@ -556,7 +576,9 @@ $json.dumps($config, ensure_ascii=True)
             <section name="train_opts">
                 <conditional name="initialization">
                     <param name="source" value="load"/>
-                    <param name="model_type" value="weights"/>
+                    <conditional name="model_options">
+                        <param name="model_type" value="weights"/>
+                    </conditional>
                     <param name="model" value="ketos_segtrain_model.safetensors" ftype="safetensors"/>
                     <param name="resize" value="union"/>
                 </conditional>
@@ -576,6 +598,7 @@ $json.dumps($config, ensure_ascii=True)
                 <has_text text="--partition '0.5'"/>
                 <not_has_text text="--evaluation-data"/>
                 <has_text text="--resize 'union'"/>
+                <not_has_text text="--spec"/>
                 <has_text text="--weights-format 'coreml'"/>
             </assert_command>
             <output name="best_model" ftype="binary">
@@ -592,13 +615,8 @@ $json.dumps($config, ensure_ascii=True)
             </output>
             <output_collection name="checkpoints" type="list" count="1"/>
         </test>
-        <!-- protential upstream Kraken ketos checkpoint-loading bug: config=m_config initializes
-             example_input_array with the default 3-channel, 1800-pixel input.
-             Loading restores the saved 1-channel, 240-pixel network but does not
-             rebuild the example input, causing a channel mismatch during training.
-             TODO: Open an upstream Kraken issue to fix checkpoint restoration of
-             example_input_array, then restore this test's success assertions. -->
-        <test expect_failure="true">
+        <!-- Pass the original VGSL dimensions to work around a potential upstream bug in Kraken. -->
+        <test expect_num_outputs="4">
             <conditional name="training_data">
                 <param name="format_type" value="page"/>
                 <conditional name="input_source">
@@ -620,7 +638,10 @@ $json.dumps($config, ensure_ascii=True)
             <section name="train_opts">
                 <conditional name="initialization">
                     <param name="source" value="load"/>
-                    <param name="model_type" value="checkpoint"/>
+                    <conditional name="model_options">
+                        <param name="model_type" value="checkpoint"/>
+                        <param name="checkpoint_spec" value="[1,240,0,1 Cr3,3,8]"/>
+                    </conditional>
                     <param name="model" value="ketos_segtrain_resume.ckpt" ftype="zip"/>
                     <param name="resize" value="union"/>
                 </conditional>
@@ -640,10 +661,21 @@ $json.dumps($config, ensure_ascii=True)
                 <not_has_text text="--evaluation-data"/>
                 <has_text text="--resize 'union'"/>
                 <has_text text="--load 'initial_model.ckpt'"/>
+                <has_text text="--spec '[1,240,0,1 Cr3,3,8]'"/>
             </assert_command>
-            <assert_stdout>
-                <has_text text="expected input[1, 3, 1800, 300] to have 1 channels, but got 3 channels instead"/>
-            </assert_stdout>
+            <output name="best_model" ftype="binary">
+                <assert_contents>
+                    <has_size min="1000"/>
+                </assert_contents>
+            </output>
+            <output name="report" ftype="txt">
+                <assert_contents>
+                    <has_text text="Training Class Summary"/>
+                    <has_text text="Converting best model"/>
+                    <not_has_text text="Invalid entry"/>
+                </assert_contents>
+            </output>
+            <output_collection name="checkpoints" type="list" count="1"/>
         </test>
         <test expect_num_outputs="4">
             <conditional name="training_data">
@@ -684,6 +716,7 @@ $json.dumps($config, ensure_ascii=True)
                 <has_text text="--partition '0.5'"/>
                 <not_has_text text="--evaluation-data"/>
                 <has_text text="--resume"/>
+                <not_has_text text="--spec"/>
             </assert_command>
             <output name="best_model" ftype="binary">
                 <assert_contents>
@@ -877,7 +910,15 @@ segmentation. Checkpoints retain optimizer and training-loop state.
 
 Loading weights or a checkpoint starts a fresh run. Class resizing controls
 whether new baseline/region classes can be added or replace the old classes.
-Resuming restores the checkpoint's saved data configuration: supply the same
+
+For a fresh run from a custom **Checkpoint (.ckpt)**, enter the VGSL specification
+from the original training run under **Original VGSL specification**.
+Due to a potential upstream bug, Kraken may otherwise initialize its example
+input with three channels even if the checkpoint expects one. For example, the
+single-channel test model uses `[1,240,0,1 Cr3,3,8]`. Leave this field empty
+for the default architecture.
+
+Resuming restores the checkpoint's saved data configuration. Supply the same
 images and annotations in their original order, with the same input format and
 validation setup. Checkpoints with paths from another tool or machine may need
 their original files and cannot necessarily be resumed here. When resuming,

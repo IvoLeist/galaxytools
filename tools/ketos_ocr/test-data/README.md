@@ -194,8 +194,9 @@ names above. These relative annotation paths must match the wrapper's staging
 names because resuming restores the checkpoint's data configuration. The resume
 test recreates those paths in a new job and trains to a total of two epochs.
 Checkpoint tests use `ftype="zip"` to preserve the PyTorch container on upload.
-Fresh checkpoint loading also checks that the saved network dimensions are
-preserved instead of being replaced by Kraken's default network specification.
+The fresh checkpoint test passes the original `--spec '[1,240,0,1 Cr3,3,8]'`
+alongside `--load` so Kraken 7.3 builds a single-channel example input.
+The resume test uses the saved configuration and omits `--spec`.
 
 Run the Galaxy integration tests with `planemo test ketos_segtrain.xml`.
 
