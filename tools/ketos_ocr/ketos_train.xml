@@ -184,7 +184,7 @@
         <expand macro="training_outputs" weights_param="train_opts.arch.weights_format"/>
     </outputs>
     <tests>
-        <!-- Train a small recognition model for one epoch. -->
+        <!-- Train a small recognition model with AdamW for one epoch. -->
         <test expect_num_outputs="4">
             <conditional name="training_data">
                 <param name="format_type" value="binary"/>
@@ -207,6 +207,11 @@
                     <conditional name="ppocrv6_variant">
                         <param name="variant" value="tiny"/>
                     </conditional>
+                    <section name="optimization">
+                        <conditional name="optimizer_settings">
+                            <param name="optimizer" value="AdamW"/>
+                        </conditional>
+                    </section>
                     <section name="stopping">
                         <conditional name="stop_condition">
                             <param name="quit" value="fixed"/>
@@ -220,6 +225,7 @@
                 </section>
             </section>
             <assert_command>
+                <has_text text="--optimizer 'AdamW'"/>
                 <has_text text="--logger 'tensorboard'"/>
                 <has_text text="--log-dir logs"/>
                 <not_has_text text="--linetype"/>
