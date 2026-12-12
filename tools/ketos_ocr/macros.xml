@@ -300,8 +300,9 @@
         #end if
         best_model=\$(find model -maxdepth 1 -type f -name 'best_*.${weights_extension}' | head -n 1);
         if [ -n "\$best_model" ]; then
-            cp "\$best_model" best_model.weights;
-        fi
+            cp "\$best_model" best_model.weights || exit 1;
+        fi;
+        test -s best_model.weights || { echo 'No best model was exported. Check validation data and frequency.' >&2; exit 1; }
     ]]></token>
     <xml name="requirements">
         <requirements>
@@ -690,7 +691,7 @@
                 <param argument="--batch-size" type="integer" min="1" value="64" label="Batch size"/>
                 <section name="input_dimensions" title="Input image dimensions" expanded="false">
                     <param argument="--height" type="integer" min="1" value="96" label="Input line height (pixels)" help="Target line height after normalization."/>
-                    <param argument="--max-width" type="integer" min="1" value="2560" label="Maximum line width (pixels)" help="Warning: If a line exceeds this width after resizing and padding, Kraken may silently replace it with another sample during training or validation. To keep longer lines, increase this limit or reduce the input line height."/>
+                    <param argument="--max-width" type="integer" min="1" value="2560" label="Maximum line width (pixels)" help="Warning: Lines exceeding this width after resizing and padding may be replaced with other samples without a visible warning. If all samples are invalid, training fails. Increase this limit or reduce the input line height to accommodate longer lines."/>
                 </section>
                 <section name="optimization" title="Optimizer and scheduler" expanded="false">
                     <param argument="--weight-decay" type="float" min="0" value="0.01" label="Weight decay"/>
@@ -894,8 +895,7 @@
         #end if
         > training_report.txt 2>&1 || { status=\$?; cat training_report.txt >&2; exit "\$status"; };
         cat training_report.txt;
-        @CAPTURE_TRAINING_OUTPUTS@;
-        test -s best_model.weights || { echo 'No best model was exported. Check validation data and frequency.' >&2; exit 1; }
+        @CAPTURE_TRAINING_OUTPUTS@
     ]]></token>
     <xml name="training_outputs" tokens="weights_param">
         <data name="best_model" format="safetensors" from_work_dir="best_model.weights" label="${tool.name} on ${on_string}: best model">
