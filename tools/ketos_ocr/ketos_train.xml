@@ -1340,7 +1340,7 @@
                 <param name="ground_truth" value="ketos_train_recognition.arrow" ftype="arrow"/>
                 <conditional name="validation">
                     <param name="validation_source" value="training_data_split"/>
-                    <param name="partition" value="0.75"/>
+                    <param name="partition" value="0.5"/>
                 </conditional>
             </conditional>
             <section name="train_opts">
@@ -1353,9 +1353,10 @@
                         <param name="variant" value="tiny"/>
                     </conditional>
                     <section name="input_dimensions">
-                        <param name="max_width" value="2048"/>
+                        <param name="height" value="48"/>
+                        <param name="max_width" value="1792"/>
                     </section>
-                    <param name="batch_size" value="3"/>
+                    <param name="batch_size" value="1"/>
                     <section name="optimization">
                         <conditional name="optimizer_settings">
                             <param name="optimizer" value="AdamW+Muon"/>
@@ -1369,8 +1370,13 @@
                             <param name="quit" value="early"/>
                             <param name="lag" value="1"/>
                         </conditional>
+                        <param name="freq" value="0.5"/>
                     </section>
                 </conditional>
+                <!-- Validate twice in one epoch with a single Muon update. -->
+                <section name="gradient_settings">
+                    <param name="accumulate_grad_batches" value="2"/>
+                </section>
                 <section name="image_preprocessing">
                     <param name="augment" value="--no-augment"/>
                 </section>
