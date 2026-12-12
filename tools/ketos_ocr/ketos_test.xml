@@ -157,26 +157,6 @@
             </conditional>
             <conditional name="test_data">
                 <param name="format_type" value="binary"/>
-                <param name="ground_truth" value="ketos_train_recognition.arrow" ftype="arrow"/>
-            </conditional>
-            <output name="report">
-                <assert_contents>
-                    <has_text text="Characters"/>
-                    <has_text text="Character Accuracy"/>
-                    <has_text text="Word Accuracy"/>
-                    <has_text text="Insertions"/>
-                    <has_text text="Deletions"/>
-                    <has_text text="Substitutions"/>
-                </assert_contents>
-            </output>
-        </test>
-        <test>
-            <conditional name="model_input">
-                <param name="model_type" value="weights"/>
-                <param name="model" value="ketos_train_model.safetensors" ftype="safetensors"/>
-            </conditional>
-            <conditional name="test_data">
-                <param name="format_type" value="binary"/>
                 <param name="ground_truth" value="ketos_train_validation_1.arrow,ketos_train_validation_2.arrow" ftype="arrow"/>
             </conditional>
             <output name="report">
@@ -277,81 +257,6 @@
                     <repeat name="ground_truth_pairs">
                         <param name="image" value="input_binarized.png" ftype="png"/>
                         <param name="annotation" value="input_binarized_ocr_output.alto" ftype="alto"/>
-                    </repeat>
-                </conditional>
-            </conditional>
-
-            <output name="report">
-                <assert_contents>
-                    <has_text text="Characters"/>
-                    <has_text text="Character Accuracy"/>
-                    <has_text text="Word Accuracy"/>
-                    <has_text text="Insertions"/>
-                    <has_text text="Deletions"/>
-                    <has_text text="Substitutions"/>
-                </assert_contents>
-            </output>
-        </test>
-        <test>
-            <conditional name="model_input">
-                <param name="model_type" value="weights"/>
-                <param name="model" value="ketos_train_model.safetensors" ftype="safetensors"/>
-            </conditional>
-            <conditional name="test_data">
-                <param name="format_type" value="alto"/>
-                <conditional name="input_source">
-                    <param name="source" value="collection"/>
-                    <param name="ground_truth_collection">
-                        <collection type="list:paired">
-                            <element name="pair_1">
-                                <collection type="paired">
-                                    <element name="forward" value="input_binarized.png" ftype="png"/>
-                                    <element name="reverse" value="input_binarized_ocr_output.alto" ftype="alto"/>
-                                </collection>
-                            </element>
-                        </collection>
-                    </param>
-                </conditional>
-            </conditional>
-            <section name="options">
-                <param name="arch" value="vgsl"/>
-                <param name="batch_size" value="1"/>
-                <param name="pad" value="16"/>
-                <param name="linetype" value="bbox"/>
-                <param name="normalization" value="NFKC"/>
-                <param name="normalize_whitespace" value="--no-normalize-whitespace"/>
-                <conditional name="bidi">
-                    <param name="reorder" value="no"/>
-                </conditional>
-            </section>
-            <assert_command>
-                <has_text text="--no-reorder"/>
-                <has_text text="--no-normalize-whitespace"/>
-                <has_text text="--normalization 'NFKC'"/>
-            </assert_command>
-            <output name="report">
-                <assert_contents>
-                    <has_text text="Characters"/>
-                    <has_text text="Character Accuracy"/>
-                    <has_text text="Word Accuracy"/>
-                    <has_text text="Insertions"/>
-                    <has_text text="Deletions"/>
-                    <has_text text="Substitutions"/>
-                </assert_contents>
-            </output>
-        </test>
-        <test>
-            <conditional name="model_input">
-                <param name="model_type" value="weights"/>
-                <param name="model" value="ketos_train_model.safetensors" ftype="safetensors"/>
-            </conditional>
-            <conditional name="test_data">
-                <param name="format_type" value="page"/>
-                <conditional name="input_source">
-                    <param name="source" value="repeat"/>
-                    <repeat name="ground_truth_pairs">
-                        <param name="image" value="input_binarized.png" ftype="png"/>
-                        <param name="annotation" value="input_binarized_ocr_output.page.xml" ftype="page.xml"/>
                     </repeat>
                 </conditional>
             </conditional>

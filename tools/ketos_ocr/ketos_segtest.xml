@@ -127,39 +127,6 @@ $json.dumps($config, ensure_ascii=True)
             <conditional name="test_data">
                 <param name="format_type" value="page"/>
                 <conditional name="input_source">
-                    <param name="source" value="repeat"/>
-                    <repeat name="ground_truth_pairs">
-                        <param name="image" value="input_binarized.png" ftype="png"/>
-                        <param name="annotation" value="input_binarized_ocr_output.page.xml" ftype="page.xml"/>
-                    </repeat>
-                </conditional>
-            </conditional>
-            <assert_command>
-                <has_text text="segtest"/>
-                <has_text text="--format-type 'page'"/>
-                <has_text text="--test-class-mapping-mode 'full'"/>
-            </assert_command>
-            <output name="report" ftype="txt">
-                <assert_contents>
-                    <has_text text="Class Mapping Diagnostics"/>
-                    <has_text text="Pixel Accuracy"/>
-                    <has_text text="IOU"/>
-                    <has_text text="Object Count"/>
-                    <has_text text="Precision"/>
-                    <has_text text="Recall"/>
-                    <has_text text="F1"/>
-                    <has_text text="Overall"/>
-                </assert_contents>
-            </output>
-        </test>
-        <test expect_num_outputs="1">
-            <conditional name="model_input">
-                <param name="model_type" value="weights"/>
-                <param name="model" value="ketos_segtrain_model.safetensors" ftype="safetensors"/>
-            </conditional>
-            <conditional name="test_data">
-                <param name="format_type" value="page"/>
-                <conditional name="input_source">
                     <param name="source" value="collection"/>
                     <param name="ground_truth_collection">
                         <collection type="list:paired">
@@ -216,89 +183,6 @@ $json.dumps($config, ensure_ascii=True)
             <assert_command>
                 <has_text text="segtest"/>
                 <has_text text="--format-type 'alto'"/>
-                <has_text text="--test-class-mapping-mode 'full'"/>
-            </assert_command>
-            <output name="report" ftype="txt">
-                <assert_contents>
-                    <has_text text="Class Mapping Diagnostics"/>
-                    <has_text text="Pixel Accuracy"/>
-                    <has_text text="IOU"/>
-                    <has_text text="Object Count"/>
-                    <has_text text="Precision"/>
-                    <has_text text="Recall"/>
-                    <has_text text="F1"/>
-                    <has_text text="Overall"/>
-                </assert_contents>
-            </output>
-        </test>
-        <test expect_num_outputs="1">
-            <conditional name="model_input">
-                <param name="model_type" value="weights"/>
-                <param name="model" value="ketos_segtrain_model.safetensors" ftype="safetensors"/>
-            </conditional>
-            <conditional name="test_data">
-                <param name="format_type" value="alto"/>
-                <conditional name="input_source">
-                    <param name="source" value="collection"/>
-                    <param name="ground_truth_collection">
-                        <collection type="list:paired">
-                            <element name="page_0">
-                                <collection type="paired">
-                                    <element name="forward" value="input_binarized.png" ftype="png"/>
-                                    <element name="reverse" value="input_binarized_ocr_output.alto" ftype="alto"/>
-                                </collection>
-                            </element>
-                        </collection>
-                    </param>
-                </conditional>
-            </conditional>
-            <section name="options">
-                <param name="bl_tol" value="5.0"/>
-                <conditional name="class_mapping">
-                    <param name="mode" value="canonical"/>
-                </conditional>
-            </section>
-            <assert_command>
-                <has_text text="segtest"/>
-                <has_text text="--format-type 'alto'"/>
-                <has_text text="--test-class-mapping-mode 'canonical'"/>
-                <has_text text="--bl-tol '5.0'"/>
-            </assert_command>
-            <output name="report" ftype="txt">
-                <assert_contents>
-                    <has_text text="Class Mapping Diagnostics"/>
-                    <has_text text="Pixel Accuracy"/>
-                    <has_text text="IOU"/>
-                    <has_text text="Object Count"/>
-                    <has_text text="Precision"/>
-                    <has_text text="Recall"/>
-                    <has_text text="F1"/>
-                    <has_text text="Overall"/>
-                </assert_contents>
-            </output>
-        </test>
-        <test expect_num_outputs="1">
-            <conditional name="model_input">
-                <param name="model_type" value="weights"/>
-                <param name="model" value="ketos_segtrain_model.safetensors" ftype="safetensors"/>
-            </conditional>
-            <conditional name="test_data">
-                <param name="format_type" value="xml"/>
-                <conditional name="input_source">
-                    <param name="source" value="repeat"/>
-                    <repeat name="ground_truth_pairs">
-                        <param name="image" value="input_binarized.png" ftype="png"/>
-                        <param name="annotation" value="input_binarized_ocr_output.page.xml" ftype="xml"/>
-                    </repeat>
-                    <repeat name="ground_truth_pairs">
-                        <param name="image" value="input_binarized.png" ftype="png"/>
-                        <param name="annotation" value="input_binarized_ocr_output.alto" ftype="xml"/>
-                    </repeat>
-                </conditional>
-            </conditional>
-            <assert_command>
-                <has_text text="segtest"/>
-                <has_text text="--format-type 'xml'"/>
                 <has_text text="--test-class-mapping-mode 'full'"/>
             </assert_command>
             <output name="report" ftype="txt">

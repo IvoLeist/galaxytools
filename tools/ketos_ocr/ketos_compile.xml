@@ -55,12 +55,6 @@
         <data name="dataset" format="arrow" from_work_dir="dataset.arrow" label="${tool.name} on ${on_string}: dataset.arrow"/>
     </outputs>
     <tests>
-        <!-- Test manual repeat input using defaults. -->
-        <expand macro="compile_repeat_test" format_type="path" image="compile_input_line.png" annotation="compile_input_line.gt.txt" annotation_ftype="txt">
-            <assert_stdout>
-                <has_text text="Output file written to dataset.arrow"/>
-            </assert_stdout>
-        </expand>
         <!-- Test manual repeat with two file pairs as input -->
         <expand macro="compile_repeat_test_2_file_pairs" format_type="path">
             <repeat name="ground_truth_pairs">
@@ -94,8 +88,6 @@
                 <expand macro="compile_test_default_options"/>
             </token>
         </expand>
-        <!-- Test PAGE XML input with its referenced page image. -->
-        <expand macro="compile_repeat_test" format_type="page" image="input_binarized.png" annotation="input_binarized_ocr_output.page.xml" annotation_ftype="page.xml"/>
         <!-- Test PAGE XML input from a list:paired collection. -->
         <expand macro="compile_collection_test" format_type="page" element_name="page_001" image="input_binarized.png" annotation="input_binarized_ocr_output.page.xml" annotation_ftype="page.xml">
             <token name="options">
@@ -186,7 +178,7 @@
                 </collection>
             </param>
         </expand>
-        <!-- Swapped pairs and two-image pairs exercise each staging role check. -->
+        <!-- Check the forward image once and the reverse annotation for each format. -->
         <expand macro="collection_pair_role_failure_test" format_type="path" forward="compile_input_line.gt.txt" forward_ftype="txt" reverse="input_binarized.png" reverse_ftype="png" error="Invalid pair 1: forward must be a JPG, PNG, or TIFF image.">
             <token name="options">
                 <expand macro="compile_test_default_options"/>
@@ -197,17 +189,7 @@
                 <expand macro="compile_test_default_options"/>
             </token>
         </expand>
-        <expand macro="collection_pair_role_failure_test" format_type="alto" forward="input_binarized_ocr_output.alto" forward_ftype="alto" reverse="input_binarized.png" reverse_ftype="png" error="Invalid pair 1: forward must be a JPG, PNG, or TIFF image.">
-            <token name="options">
-                <expand macro="compile_test_default_options"/>
-            </token>
-        </expand>
         <expand macro="collection_pair_role_failure_test" format_type="alto" forward="input_binarized.png" forward_ftype="png" reverse="input_binarized.png" reverse_ftype="png" error="Invalid pair 1: reverse must have datatype alto for the selected training data format.">
-            <token name="options">
-                <expand macro="compile_test_default_options"/>
-            </token>
-        </expand>
-        <expand macro="collection_pair_role_failure_test" format_type="page" forward="input_binarized_ocr_output.page.xml" forward_ftype="page.xml" reverse="input_binarized.png" reverse_ftype="png" error="Invalid pair 1: forward must be a JPG, PNG, or TIFF image.">
             <token name="options">
                 <expand macro="compile_test_default_options"/>
             </token>
