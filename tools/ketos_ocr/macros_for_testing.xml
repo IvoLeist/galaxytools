@@ -24,6 +24,24 @@
             <yield name="assertions"/>
         </test>
     </xml>
+    <xml name="compile_missing_reference_test" tokens="format_type,annotation_ftype">
+        <test expect_failure="true">
+            <conditional name="training_data">
+                <param name="format_type" value="@FORMAT_TYPE@"/>
+                <conditional name="input_source">
+                    <param name="source" value="repeat"/>
+                    <repeat name="ground_truth_pairs">
+                        <param name="image" value="input_binarized.png" ftype="png"/>
+                        <param name="annotation" value="missing_image_reference.@ANNOTATION_FTYPE@" ftype="@ANNOTATION_FTYPE@"/>
+                    </repeat>
+                </conditional>
+            </conditional>
+            <expand macro="compile_test_default_options"/>
+            <assert_stderr>
+                <has_text text="Missing image reference in ground-truth XML for pair 1"/>
+            </assert_stderr>
+        </test>
+    </xml>
     <xml name="compile_repeat_test" tokens="format_type,image,annotation,annotation_ftype" token_image_ftype="png">
         <expand macro="compile_test" format_type="@FORMAT_TYPE@">
             <token name="input">

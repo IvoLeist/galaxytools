@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<page:PcGts xmlns:page="http://schema.primaresearch.org/PAGE/gts/pagecontent/2019-07-15">
+  <page:Metadata>
+    <page:Creator>kraken 7.0.2</page:Creator>
+    <page:Created>2026-07-21T13:07:48.217058+00:00</page:Created>
+    <page:LastChange>2026-07-21T13:07:48.217058+00:00</page:LastChange>
+  </page:Metadata>
+  <page:Page imageFilename="original.jpg" imageWidth="1456" imageHeight="2184">
+    <page:TextRegion id="_dd0e473b-2e7f-4d08-9f9d-5cb5c5bccbd4" custom="type {type:text;}">
+      <page:Coords points="732,281 1081,286 1125,339 1304,354 1309,1576 1294,1692 828,1726 504,1716 504,310 524,286 644,296 732,281"/>
+      <page:TextLine id="_036bf9a9-7d59-4e35-ab18-6b4f956be61b" custom="type {type:default;}">
+        <page:Coords points="514,328 514,337 579,342 581,342 582,342 583,342 590,334 590,326 589,304 567,297 566,297 565,297 564,297 562,297 562,298 556,304 513,304 514,328"/>
+        <page:Baseline points="514,328 590,326"/>
+        <page:TextEquiv conf="0.9994">
+          <page:Unicode>214</page:Unicode>
+        </page:TextEquiv>
+      </page:TextLine>
+      <page:TextLine id="_68d93e0c-2c29-4b76-a4f0-50f19198c477" custom="type {type:default;}">
+        <page:Coords points="719,328 719,333 787,339 788,339 789,339 809,333 827,340 828,340 829,340 831,340 832,340 842,333 883,339 884,339 885,339 911,332 929,339 930,339 931,339 933,339 956,332 977,339 979,339 980,339 981,339 982,339 990,333 996,338 996,339 997,339 998,339 999,340 1031,340 1031,339 1032,339 1033,339 1041,333 1047,338 1047,339 1048,339 1049,339 1050,340 1079,340 1079,339 1081,339 1082,339 1082,338 1089,331 1089,326 1087,297 987,297 975,288 974,288 973,288 971,288 970,288 969,288 957,296 922,289 920,289 919,289 901,297 893,291 891,291 890,291 889,291 844,297 823,291 822,291 821,291 820,291 800,297 776,288 775,288 774,288 772,288 771,288 771,289 765,294 724,289 723,289 721,289 720,289 720,291 719,291 718,292 719,328"/>
+        <page:Baseline points="719,328 1089,326"/>
+        <page:TextEquiv conf="0.9999">
+          <page:Unicode>HISTOIRE</page:Unicode>
+        </page:TextEquiv>
+      </page:TextLine>
+      <page:TextLine id="_c452641b-e6d7-47c5-a3e9-98e82b866b4a" custom="type {type:default;}">
+        <page:Coords points="510,383 510,390 775,396 776,396 777,396 804,390 850,396 851,396 879,390 895,396 896,396 897,396 962,389 970,396 971,396 973,396 974,397 1147,397 1147,396 1149,396 1168,389 1174,395 1174,396 1175,396 1176,396 1178,397 1270,397 1270,396 1271,396 1297,388 1297,380 1293,356 1158,360 1145,351 1144,351 1142,351 1141,351 1099,360 1056,351 1055,351 1054,351 1038,360 960,360 941,351 940,351 903,351 902,351 901,351 878,362 782,362 686,353 685,353 684,353 660,361 653,355 652,355 651,355 519,354 518,354 516,354 515,354 515,355 509,360 510,383"/>
+        <page:Baseline points="510,383 1297,380"/>
+        <page:TextEquiv conf="0.9995">
+          <page:Unicode>cerveau. Tous ces faits paroissent incon¬</page:Unicode>
+        </page:TextEquiv>
+      </page:TextLine>
+    </page:TextRegion>
+  </page:Page>
+</page:PcGts>

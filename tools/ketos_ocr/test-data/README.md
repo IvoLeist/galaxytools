@@ -143,8 +143,16 @@ Run the Galaxy integration tests with:
 planemo test ketos_test.xml
 ```
 
-The declared dependencies include `yq`, whose `xq` command updates XML image
-references to the staged image names.
+## XML staging
+
+All five wrappers use `xsltproc` from `libxslt` to rewrite image references.
+`page_prefixed.page.xml` and `alto_nested_order.alto` use three lines from the
+existing `input_binarized_ocr_output` fixtures, with a PAGE namespace prefix
+or nested ALTO reading order. Both refer to `original.jpg` to exercise staging
+with a different extension. The two `missing_image_reference.*` fixtures
+come from [Kraken OCR PR #2128](https://github.com/bgruening/galaxytools/pull/2128).
+Run `python3 -m unittest discover -s tests -v` from the tool directory with
+`xsltproc` on PATH to verify that only the image reference changes.
 
 ## Segmentation training
 
@@ -163,11 +171,11 @@ added by Kraken for the annotated baseline and region classes.
 
 To regenerate them, create `ground_truth_0` and `ground_truth_1` in a temporary
 directory. In each, copy `input_binarized.png` to `input.png`, and rewrite the
-PAGE fixture's image reference into `annotation.xml`:
+PAGE fixture's image reference into `annotation.xml` with `TOOL_DIR` set to the wrapper directory:
 
 ```sh
-xq -x --arg filename input.png '.PcGts.Page."@imageFilename" = $filename' \
-    input_binarized_ocr_output.page.xml > annotation.xml
+xsltproc --nonet --stringparam filename input.png --stringparam pair 1 \
+    -o annotation.xml "$TOOL_DIR/rewrite_image_reference.xsl" input_binarized_ocr_output.page.xml
 ```
 
 From the parent directory, create `model` and `logs`, then run:
@@ -219,14 +227,5 @@ Assertions check class diagnostics, region pixel metrics, and baseline detection
 precision, recall, and F1. The tiny model is a workflow fixture, not an accuracy
 benchmark.
 
-Run these tests with `planemo test ketos_segtest.xml`. The wrapper uses the shared
-XML staging macro and the declared `yq` dependency to update image references.
-
-Kraken 7.1.1's `segtest` report indexes compact auxiliary/region pixel-metric
-arrays by the original model class IDs. With baseline class 2 and region class 3,
-this raises `IndexError` after evaluation. `ketos_segtest.py` applies the narrow
-report-loop correction in memory, preserving class IDs for names/counts while
-using array positions for metric values. It leaves the installed package intact
-and fails explicitly if the upstream source no longer matches. Review/remove
-this shim when upgrading Kraken. Regression tests for non-contiguous class IDs
-run with `python3 -m unittest discover -s tests -v`.
+Run these tests with `planemo test ketos_segtest.xml`. Kraken 7.3 includes
+the pixel-metric indexing fix, so the wrapper runs `ketos segtest` directly.

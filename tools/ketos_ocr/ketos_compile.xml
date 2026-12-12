@@ -4,9 +4,7 @@
         <import>macros.xml</import>
         <import>macros_for_testing.xml</import>
     </macros>
-    <expand macro="requirements">
-        <requirement type="package" version="4.1.2">yq</requirement>
-    </expand>
+    <expand macro="requirements"/>
     <expand macro="creators"/>
     <command detect_errors="exit_code"><![CDATA[
         export TORCHINDUCTOR_CACHE_DIR="\${TORCHINDUCTOR_CACHE_DIR:-\$_GALAXY_JOB_TMP_DIR}" &&
@@ -27,14 +25,8 @@
                 --force-type '$force_type'
             #end if
 
-            #if $training_data.format_type != 'path'
-                #if $training_data.linetype
-                    --linetype '$training_data.linetype'
-                #end if
-
-                #if $training_data.legacy_polygons
-                    --legacy-polygons
-                #end if
+            #if $training_data.format_type != 'path' and $training_data.linetype
+                --linetype '$training_data.linetype'
             #end if
 
             #for $path in $ground_truth_paths
@@ -68,9 +60,6 @@
             <assert_stdout>
                 <has_text text="Output file written to dataset.arrow"/>
             </assert_stdout>
-            <assert_command>
-                <not_has_text text="--legacy-polygons"/>
-            </assert_command>
         </expand>
         <!-- Test manual repeat with two file pairs as input -->
         <expand macro="compile_repeat_test_2_file_pairs" format_type="path">
@@ -86,12 +75,10 @@
         <!-- Test ALTO input with its referenced page image in png format -->
         <expand macro="compile_repeat_test" format_type="alto" image="input_binarized.png" annotation="input_binarized_ocr_output.alto" annotation_ftype="alto">
             <token name="format_options">
-                <param name="legacy_polygons" value="true"/>
                 <param name="linetype" value="bbox"/>
             </token>
             <assert_command>
                 <has_text text="filename 'input.png'"/>
-                <has_text text="--legacy-polygons"/>
                 <has_text text="--linetype 'bbox'"/>
             </assert_command>
         </expand>
@@ -230,6 +217,19 @@
                 <expand macro="compile_test_default_options"/>
             </token>
         </expand>
+        <!-- Both annotations reference original.jpg, but the paired image is a PNG. -->
+        <expand macro="compile_repeat_test" format_type="page" image="input_binarized.png" annotation="page_prefixed.page.xml" annotation_ftype="page.xml">
+            <assert_stdout>
+                <has_text text="Output file written to dataset.arrow"/>
+            </assert_stdout>
+        </expand>
+        <expand macro="compile_repeat_test" format_type="alto" image="input_binarized.png" annotation="alto_nested_order.alto" annotation_ftype="alto">
+            <assert_stdout>
+                <has_text text="Output file written to dataset.arrow"/>
+            </assert_stdout>
+        </expand>
+        <expand macro="compile_missing_reference_test" format_type="alto" annotation_ftype="alto"/>
+        <expand macro="compile_missing_reference_test" format_type="page" annotation_ftype="page.xml"/>
     </tests>
     <help format="markdown">
 

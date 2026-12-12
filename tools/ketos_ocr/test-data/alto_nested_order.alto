@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<alto xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.loc.gov/standards/alto/ns-v4#" xsi:schemaLocation="http://www.loc.gov/standards/alto/ns-v4# http://www.loc.gov/standards/alto/v4/alto-4-3.xsd">
+  <Description>
+    <MeasurementUnit>pixel</MeasurementUnit>
+    <sourceImageInformation>
+      <fileName>original.jpg</fileName>
+    </sourceImageInformation>
+  </Description>
+  <Tags>
+    <OtherTag DESCRIPTION="" ID="TYPE_1" TYPE="type" LABEL="default"/>
+    <OtherTag DESCRIPTION="" ID="TYPE_2" TYPE="type" LABEL="text"/>
+  </Tags>
+  <ReadingOrder>
+    <OrderedGroup ID="ro_0">
+      <ElementRef ID="o_1" REF="_036bf9a9-7d59-4e35-ab18-6b4f956be61b"/>
+      <OrderedGroup ID="inner">
+        <ElementRef ID="o_2" REF="_68d93e0c-2c29-4b76-a4f0-50f19198c477"/>
+      </OrderedGroup>
+      <ElementRef ID="o_3" REF="_c452641b-e6d7-47c5-a3e9-98e82b866b4a"/>
+    </OrderedGroup>
+  </ReadingOrder>
+  <Layout>
+    <Page WIDTH="1456" HEIGHT="2184" PHYSICAL_IMG_NR="0" ID="page_0">
+      <PrintSpace HPOS="0" VPOS="0" WIDTH="1456" HEIGHT="2184">
+        <TextBlock ID="_dd0e473b-2e7f-4d08-9f9d-5cb5c5bccbd4" HPOS="504" VPOS="281" WIDTH="805" HEIGHT="1445" TAGREFS="TYPE_2">
+          <Shape>
+            <Polygon POINTS="732 281 1081 286 1125 339 1304 354 1309 1576 1294 1692 828 1726 504 1716 504 310 524 286 644 296 732 281"/>
+          </Shape>
+          <TextLine ID="_036bf9a9-7d59-4e35-ab18-6b4f956be61b" HPOS="513" VPOS="297" WIDTH="77" HEIGHT="45" BASELINE="514 328 590 326" TAGREFS="TYPE_1">
+            <Shape>
+              <Polygon POINTS="514 328 514 337 579 342 581 342 582 342 583 342 590 334 590 326 589 304 567 297 566 297 565 297 564 297 562 297 562 298 556 304 513 304 514 328"/>
+            </Shape>
+            <String ID="segment_3" CONTENT="214" HPOS="525" VPOS="297" WIDTH="38" HEIGHT="44" WC="0.9994">
+              <Shape>
+                <Polygon POINTS="525 304 526 338 563 341 562 297"/>
+              </Shape>
+            </String>
+          </TextLine>
+          <TextLine ID="_68d93e0c-2c29-4b76-a4f0-50f19198c477" HPOS="718" VPOS="288" WIDTH="371" HEIGHT="52" BASELINE="719 328 1089 326" TAGREFS="TYPE_1">
+            <Shape>
+              <Polygon POINTS="719 328 719 333 787 339 788 339 789 339 809 333 827 340 828 340 829 340 831 340 832 340 842 333 883 339 884 339 885 339 911 332 929 339 930 339 931 339 933 339 956 332 977 339 979 339 980 339 981 339 982 339 990 333 996 338 996 339 997 339 998 339 999 340 1031 340 1031 339 1032 339 1033 339 1041 333 1047 338 1047 339 1048 339 1049 339 1050 340 1079 340 1079 339 1081 339 1082 339 1082 338 1089 331 1089 326 1087 297 987 297 975 288 974 288 973 288 971 288 970 288 969 288 957 296 922 289 920 289 919 289 901 297 893 291 891 291 890 291 889 291 844 297 823 291 822 291 821 291 820 291 800 297 776 288 775 288 774 288 772 288 771 288 771 289 765 294 724 289 723 289 721 289 720 289 720 291 719 291 718 292 719 328"/>
+            </Shape>
+            <String ID="segment_4" CONTENT="HISTOIRE" HPOS="733" VPOS="289" WIDTH="332" HEIGHT="51" WC="0.9999">
+              <Shape>
+                <Polygon POINTS="733 290 733 334 1065 340 1065 297"/>
+              </Shape>
+            </String>
+          </TextLine>
+          <TextLine ID="_c452641b-e6d7-47c5-a3e9-98e82b866b4a" HPOS="509" VPOS="351" WIDTH="788" HEIGHT="46" BASELINE="510 383 1297 380" TAGREFS="TYPE_1">
+            <Shape>
+              <Polygon POINTS="510 383 510 390 775 396 776 396 777 396 804 390 850 396 851 396 879 390 895 396 896 396 897 396 962 389 970 396 971 396 973 396 974 397 1147 397 1147 396 1149 396 1168 389 1174 395 1174 396 1175 396 1176 396 1178 397 1270 397 1270 396 1271 396 1297 388 1297 380 1293 356 1158 360 1145 351 1144 351 1142 351 1141 351 1099 360 1056 351 1055 351 1054 351 1038 360 960 360 941 351 940 351 903 351 902 351 901 351 878 362 782 362 686 353 685 353 684 353 660 361 653 355 652 355 651 355 519 354 518 354 516 354 515 354 515 355 509 360 510 383"/>
+            </Shape>
+            <String ID="segment_5" CONTENT="cerveau." HPOS="526" VPOS="354" WIDTH="138" HEIGHT="39" WC="0.9998">
+              <Shape>
+                <Polygon POINTS="526 354 526 390 664 393 664 360"/>
+              </Shape>
+            </String>
+            <SP ID="segment_6" HPOS="686" VPOS="353" WIDTH="3" HEIGHT="41"/>
+            <String ID="segment_7" CONTENT="Tous" HPOS="708" VPOS="355" WIDTH="66" HEIGHT="41" WC="0.9999">
+              <Shape>
+                <Polygon POINTS="708 355 708 394 774 396 774 361"/>
+              </Shape>
+            </String>
+            <SP ID="segment_8" HPOS="799" VPOS="362" WIDTH="3" HEIGHT="29"/>
+            <String ID="segment_9" CONTENT="ces" HPOS="815" VPOS="362" WIDTH="34" HEIGHT="34" WC="1.0">
+              <Shape>
+                <Polygon POINTS="815 362 815 391 849 396 849 362"/>
+              </Shape>
+            </String>
+            <SP ID="segment_10" HPOS="880" VPOS="359" WIDTH="4" HEIGHT="33"/>
+            <String ID="segment_11" CONTENT="faits" HPOS="896" VPOS="351" WIDTH="54" HEIGHT="45" WC="0.9999">
+              <Shape>
+                <Polygon POINTS="896 353 896 396 950 390 950 355"/>
+              </Shape>
+            </String>
+            <SP ID="segment_12" HPOS="975" VPOS="360" WIDTH="3" HEIGHT="37"/>
+            <String ID="segment_13" CONTENT="paroissent" HPOS="987" VPOS="352" WIDTH="160" HEIGHT="45" WC="0.9999">
+              <Shape>
+                <Polygon POINTS="987 360 987 397 1147 396 1147 352"/>
+              </Shape>
+            </String>
+            <SP ID="segment_14" HPOS="1169" VPOS="360" WIDTH="3" HEIGHT="33"/>
+            <String ID="segment_15" CONTENT="incon¬" HPOS="1182" VPOS="356" WIDTH="100" HEIGHT="41" WC="0.9982">
+              <Shape>
+                <Polygon POINTS="1182 359 1182 397 1282 393 1282 356"/>
+              </Shape>
+            </String>
+          </TextLine>
+        </TextBlock>
+      </PrintSpace>
+    </Page>
+  </Layout>
+</alto>

@@ -3,9 +3,7 @@
     <macros>
         <import>macros.xml</import>
     </macros>
-    <expand macro="requirements">
-        <requirement type="package" version="4.1.2">yq</requirement>
-    </expand>
+    <expand macro="requirements"/>
     <expand macro="creators"/>
     <command detect_errors="exit_code"><![CDATA[
         export TORCHDYNAMO_DISABLE="\${TORCHDYNAMO_DISABLE:-1}" &&
@@ -60,7 +58,6 @@
             #elif $options.bidi.reorder == 'no'
                 --no-reorder
             #end if
-            $options.no_legacy_polygons
             #if $test_data.format_type == 'binary'
                 #for $dataset in $test_data.ground_truth
                     '$dataset'
@@ -147,7 +144,6 @@
                     </param>
                 </when>
             </conditional>
-            <param name="no_legacy_polygons" type="boolean" checked="false" truevalue="--no-legacy-polygons" falsevalue="" label="Disable legacy polygon extraction" help="By default, use the extraction method recorded in the model."/>
         </section>
     </inputs>
     <outputs>
@@ -249,7 +245,6 @@
                 <param name="linetype" value="bbox"/>
                 <param name="normalization" value="NFKC"/>
                 <param name="normalize_whitespace" value="--no-normalize-whitespace"/>
-                <param name="no_legacy_polygons" value="true"/>
                 <conditional name="bidi">
                     <param name="reorder" value="no"/>
                 </conditional>
@@ -257,7 +252,6 @@
             <assert_command>
                 <has_text text="--no-reorder"/>
                 <has_text text="--no-normalize-whitespace"/>
-                <has_text text="--no-legacy-polygons"/>
                 <has_text text="--normalization 'NFKC'"/>
             </assert_command>
             <output name="report">
@@ -326,7 +320,6 @@
                 <param name="linetype" value="bbox"/>
                 <param name="normalization" value="NFKC"/>
                 <param name="normalize_whitespace" value="--no-normalize-whitespace"/>
-                <param name="no_legacy_polygons" value="true"/>
                 <conditional name="bidi">
                     <param name="reorder" value="no"/>
                 </conditional>
@@ -334,7 +327,6 @@
             <assert_command>
                 <has_text text="--no-reorder"/>
                 <has_text text="--no-normalize-whitespace"/>
-                <has_text text="--no-legacy-polygons"/>
                 <has_text text="--normalization 'NFKC'"/>
             </assert_command>
             <output name="report">
@@ -403,7 +395,6 @@
                 <param name="linetype" value="bbox"/>
                 <param name="normalization" value="NFKC"/>
                 <param name="normalize_whitespace" value="--no-normalize-whitespace"/>
-                <param name="no_legacy_polygons" value="true"/>
                 <conditional name="bidi">
                     <param name="reorder" value="no"/>
                 </conditional>
@@ -411,7 +402,6 @@
             <assert_command>
                 <has_text text="--no-reorder"/>
                 <has_text text="--no-normalize-whitespace"/>
-                <has_text text="--no-legacy-polygons"/>
                 <has_text text="--normalization 'NFKC'"/>
             </assert_command>
             <output name="report">

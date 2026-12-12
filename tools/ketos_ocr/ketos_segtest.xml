@@ -3,9 +3,7 @@
     <macros>
         <import>macros.xml</import>
     </macros>
-    <expand macro="requirements">
-        <requirement type="package" version="4.1.2">yq</requirement>
-    </expand>
+    <expand macro="requirements"/>
     <expand macro="creators"/>
     <command detect_errors="exit_code"><![CDATA[
         export TORCHDYNAMO_DISABLE="\${TORCHDYNAMO_DISABLE:-1}" &&
@@ -26,7 +24,7 @@
         #set $stage_prefix = 'ground_truth'
         @STAGE_RECOGNITION_GROUND_TRUTH@
 
-        python '$__tool_directory__/ketos_segtest.py'
+        ketos
             #if $options.class_mapping.mode == 'custom'
                 --config '$class_mapping_config'
             #end if

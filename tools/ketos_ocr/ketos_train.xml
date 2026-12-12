@@ -5,7 +5,6 @@
         <import>macros_for_testing.xml</import>
     </macros>
     <expand macro="requirements">
-        <requirement type="package" version="4.1.2">yq</requirement>
         <requirement type="package" version="2.20.0">tensorboard</requirement>
         <!-- TODO: try a more lightweight tensorboard alternative as soon 
                     this issue is resolved: 
@@ -98,9 +97,6 @@
                 --base-dir '$train_opts.text_normalization.bidi_settings.base_dir'
             #else
                 --no-reorder
-            #end if
-            #if $train_opts.image_preprocessing.legacy_polygons
-                --legacy-polygons
             #end if
             #if $training_data.format_type == 'binary'
                 #for $i, $dataset in enumerate($training_data.ground_truth)

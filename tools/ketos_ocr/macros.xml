@@ -1,5 +1,5 @@
 <macros>
-    <token name="@TOOL_VERSION@">7.1.1</token>
+    <token name="@TOOL_VERSION@">7.3</token>
     <token name="@VERSION_SUFFIX@">0</token>
     <token name="@PROFILE@">25.1</token>
     <token name="@REJECT_MULTIPAGE_TIFF_BASED_ON_FILE_METADATA@"><![CDATA[
@@ -45,15 +45,6 @@
     ]]></token>
     <token name="@STAGE_RECOGNITION_GROUND_TRUTH@"><![CDATA[
         @PREPARE_RECOGNITION_GROUND_TRUTH@
-        #set $image_filename_jq_paths = {
-            'alto': '.alto.Description.sourceImageInformation.fileName',
-            'page': '.PcGts.Page."@imageFilename"'
-        }
-        #if $stage_format == 'xml'
-            #set $image_filename_jq_path = '(if has("alto") then ' + $image_filename_jq_paths['alto'] + ' elif has("PcGts") then ' + $image_filename_jq_paths['page'] + ' else error("Expected ALTO or PAGE XML") end)'
-        #elif $stage_format in ('alto', 'page')
-            #set $image_filename_jq_path = $image_filename_jq_paths[str($stage_format)]
-        #end if
         #for $i, $pair in enumerate($stage_pairs)
             #if $stage_input_source.source == 'repeat'
                 #set $image = $pair.image
@@ -63,8 +54,8 @@
                 #set $annotation = $pair.reverse
             #end if
 
+            #set $pair_number = $i + 1
             #if $stage_input_source.source == 'collection'
-                #set $pair_number = $i + 1
                 #set $annotation_extensions = {'path': ('txt',), 'alto': ('alto',), 'page': ('page.xml',), 'xml': ('xml', 'alto', 'page.xml')}
                 #set $expected_annotation_extensions = ', '.join($annotation_extensions[str($stage_format)])
                 #if $image.ext not in ('jpg', 'png', 'tiff')
@@ -86,9 +77,9 @@
             #else
                 mkdir -p '$stage_basename' &&
                 ln -s '$image' '${stage_basename}/input.${image.ext}' &&
-                xq -x --arg filename 'input.${image.ext}'
-                    '$image_filename_jq_path = \$filename'
-                    '$annotation' > '$stage_paths[$i]' &&
+                xsltproc --nonet --stringparam filename 'input.${image.ext}'
+                    --stringparam pair '$pair_number'
+                    -o '$stage_paths[$i]' '$__tool_directory__/rewrite_image_reference.xsl' '$annotation' &&
             #end if
         #end for
     ]]></token>
@@ -315,6 +306,7 @@
     <xml name="requirements">
         <requirements>
             <requirement type="package" version="@TOOL_VERSION@">kraken-ocr</requirement>
+            <requirement type="package" version="1.1.45">libxslt</requirement>
             <yield/>
         </requirements>
     </xml>
@@ -379,7 +371,6 @@
                 bbox (use for plain bounding-box crops)
             </option>
         </param>
-        <param argument="--legacy-polygons" type="boolean" truevalue="true" falsevalue="false" checked="false" label="Use legacy polygon extractor"/>
     </xml>
     <xml name="compile_training_data_inputs">
         <expand macro="compile_training_data_input" format_type="path" pair_label="line image/transcription" annotation_format="txt" annotation_label="Ground-truth transcription"/>
@@ -552,7 +543,6 @@
     <xml name="recognition_training_data_params">
         <section name="image_preprocessing" title="Image preprocessing" expanded="false">
             <param argument="--pad" type="integer" min="0" value="16" label="Line padding" help="Padding in pixels around the start and end of each line image."/>
-            <param name="legacy_polygons" type="boolean" checked="false" truevalue="--legacy-polygons" falsevalue="" label="Use legacy polygon extraction" help="Use the slower legacy polygon extractor for training."/>
             <param name="augment" type="select" label="Image augmentation">
                 <option value="--no-augment" selected="true">disabled</option>
                 <option value="--augment">enabled</option>

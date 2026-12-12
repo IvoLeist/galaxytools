@@ -23,7 +23,6 @@
         </xml>
     </macros>
     <expand macro="requirements">
-        <requirement type="package" version="4.1.2">yq</requirement>
         <requirement type="package" version="2.20.0">tensorboard</requirement>
     </expand>
     <expand macro="creators"/>
