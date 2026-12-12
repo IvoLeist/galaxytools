@@ -229,7 +229,7 @@ $json.dumps($config, ensure_ascii=True)
                             </param>
                         </when>
                     </conditional>
-                    <param name="model" type="data" format="binary,safetensors" label="Segmentation model or checkpoint"/>
+                    <param name="model" type="data" format="binary,safetensors,mlmodel" label="Segmentation model or checkpoint"/>
                     <param argument="--resize" type="select" label="Output class resizing">
                         <option value="fail" selected="true">Fail if model and training classes differ</option>
                         <option value="union">Add new classes to the model</option>
@@ -289,7 +289,7 @@ $json.dumps($config, ensure_ascii=True)
         <expand macro="ketos_training_options"/>
     </inputs>
     <outputs>
-        <expand macro="training_outputs"/>
+        <expand macro="training_outputs" weights_param="train_opts.weights_format"/>
     </outputs>
     <tests>
         <test expect_num_outputs="4">
@@ -331,7 +331,7 @@ $json.dumps($config, ensure_ascii=True)
                 <has_text text="--partition '0.5'"/>
                 <not_has_text text="--evaluation-data"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="1000"/>
                 </assert_contents>
@@ -421,7 +421,7 @@ $json.dumps($config, ensure_ascii=True)
                 <has_text text="--pad '2' '3'"/>
                 <has_text text="--optimizer 'SGD'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="1000"/>
                 </assert_contents>
@@ -480,7 +480,7 @@ $json.dumps($config, ensure_ascii=True)
                 <has_text text="--evaluation-data"/>
                 <not_has_text text="--partition"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="1000"/>
                 </assert_contents>
@@ -601,7 +601,7 @@ $json.dumps($config, ensure_ascii=True)
                 <not_has_text text="--spec"/>
                 <has_text text="--weights-format 'coreml'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="mlmodel">
                 <assert_contents>
                     <has_size min="1000"/>
                 </assert_contents>
@@ -663,7 +663,7 @@ $json.dumps($config, ensure_ascii=True)
                 <has_text text="--load 'initial_model.ckpt'"/>
                 <has_text text="--spec '[1,240,0,1 Cr3,3,8]'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="1000"/>
                 </assert_contents>
@@ -718,7 +718,7 @@ $json.dumps($config, ensure_ascii=True)
                 <has_text text="--resume"/>
                 <not_has_text text="--spec"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="1000"/>
                 </assert_contents>
@@ -789,7 +789,7 @@ $json.dumps($config, ensure_ascii=True)
                 <not_has_text text="--evaluation-data"/>
                 <has_text text="--config"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="1000"/>
                 </assert_contents>
@@ -851,7 +851,7 @@ $json.dumps($config, ensure_ascii=True)
                 <not_has_text text="--evaluation-data"/>
                 <has_text text="--config"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="1000"/>
                 </assert_contents>

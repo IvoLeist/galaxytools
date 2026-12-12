@@ -205,7 +205,7 @@
                 <has_text text="--weights-format 'safetensors'"/>
                 <has_text text="--epochs '1'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -254,7 +254,7 @@
                 <has_text text="--weights-format 'safetensors'"/>
                 <has_text text="--epochs '1'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>

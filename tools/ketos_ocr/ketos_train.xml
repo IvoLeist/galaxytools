@@ -181,7 +181,7 @@
         <expand macro="ketos_training_options"/>
     </inputs>
     <outputs>
-        <expand macro="training_outputs"/>
+        <expand macro="training_outputs" weights_param="train_opts.arch.weights_format"/>
     </outputs>
     <tests>
         <!-- Train a small recognition model for one epoch. -->
@@ -229,7 +229,7 @@
                 <has_text text="--weights-format 'safetensors'"/>
                 <has_text text="--epochs '1'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -323,7 +323,7 @@
                 <has_text text="--spec '[1,12,0,1 Cr3,3,8 S1(1x0)1,3]'"/>
                 <has_text text="--quit 'fixed'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="mlmodel">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -413,7 +413,7 @@
                 <has_text text="validation_0.arrow"/>
                 <has_text text="validation_1.arrow"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -483,7 +483,7 @@
                 <not_has_text text="--load"/>
                 <not_has_text text="--resize"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -609,7 +609,7 @@
                 <has_text text="--epochs '1'"/>
                 <not_has_text text="--resume"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -701,7 +701,7 @@
                 <has_text text="--partition '0.75'"/>
                 <not_has_text text="--evaluation-data"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -790,7 +790,7 @@
                 <not_has_text text="--arch "/>
                 <not_has_text text="--spec "/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -1493,7 +1493,7 @@
                 <has_text text="--weights-format 'safetensors'"/>
                 <has_text text="--epochs '1'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -1572,7 +1572,7 @@
                 <has_text text="--weights-format 'safetensors'"/>
                 <has_text text="--epochs '1'"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>
@@ -1631,7 +1631,7 @@
                 <has_text text="--evaluation-data '"/>
                 <not_has_text text="--partition"/>
             </assert_command>
-            <output name="best_model" ftype="binary">
+            <output name="best_model" ftype="safetensors">
                 <assert_contents>
                     <has_size min="10000"/>
                 </assert_contents>

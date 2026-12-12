@@ -769,7 +769,7 @@
                         <option value="weights" selected="true">Weights</option>
                         <option value="checkpoint">Checkpoint (.ckpt)</option>
                     </param>
-                    <param name="model" type="data" format="binary,safetensors" label="Existing model or checkpoint"/>
+                    <param name="model" type="data" format="binary,safetensors,mlmodel" label="Existing model or checkpoint"/>
                     <conditional name="resize_settings">
                         <param argument="--resize" type="select" label="Codec/output layer resizing" help="Controls how differences between the loaded model's codec and the training data are handled.">
                             <option value="fail" selected="true">Fail on mismatch</option>
@@ -795,8 +795,12 @@
             <expand macro="recognition_training_data_params"/>
         </section>
     </xml>
-    <xml name="training_outputs">
-        <data name="best_model" format="binary" from_work_dir="best_model.weights" label="${tool.name} on ${on_string}: best model"/>
+    <xml name="training_outputs" tokens="weights_param">
+        <data name="best_model" format="safetensors" from_work_dir="best_model.weights" label="${tool.name} on ${on_string}: best model">
+            <change_format>
+                <when input="@WEIGHTS_PARAM@" value="coreml" format="mlmodel"/>
+            </change_format>
+        </data>
         <data name="report" format="txt" from_work_dir="training_report.txt" label="${tool.name} on ${on_string}: report"/>
         <collection name="checkpoints" type="list" label="${tool.name} on ${on_string}: checkpoints">
             <discover_datasets pattern="(?P&lt;designation&gt;.+)\.ckpt" directory="model" format="binary"/>

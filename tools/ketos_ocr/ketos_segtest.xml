@@ -62,7 +62,7 @@ $json.dumps($config, ensure_ascii=True)
                 <option value="checkpoint">Training checkpoint</option>
             </param>
             <when value="weights">
-                <param name="model" type="data" format="binary,safetensors" label="Segmentation model"/>
+                <param name="model" type="data" format="binary,safetensors,mlmodel" label="Segmentation model"/>
             </when>
             <when value="checkpoint">
                 <param name="model" type="data" format="binary" label="Segmentation checkpoint" help="Use a checkpoint produced by Ketos Segtrain. Upload checkpoints as binary data so Galaxy preserves the file intact."/>

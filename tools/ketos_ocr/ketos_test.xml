@@ -77,7 +77,7 @@
                 <option value="checkpoint">Training checkpoint</option>
             </param>
             <when value="weights">
-                <param name="model" type="data" format="binary,safetensors" label="Recognition model"/>
+                <param name="model" type="data" format="binary,safetensors,mlmodel" label="Recognition model"/>
             </when>
             <when value="checkpoint">
                 <param name="model" type="data" format="binary" label="Recognition checkpoint" help="Use a checkpoint produced by Ketos Train. Upload checkpoints as binary data so Galaxy preserves the file intact."/>
