@@ -202,7 +202,8 @@
                     <param name="recognition_arch" value="ppocrv6"/>
                     <param name="batch_size" value="3"/>
                     <section name="input_dimensions">
-                        <param name="max_width" value="2048"/>
+                        <param name="height" value="48"/>
+                        <param name="max_width" value="1792"/>
                     </section>
                     <conditional name="ppocrv6_variant">
                         <param name="variant" value="tiny"/>
@@ -231,7 +232,8 @@
                 <not_has_text text="--linetype"/>
                 <has_text text="--batch-size '3'"/>
                 <has_text text="--variant 'tiny'"/>
-                <has_text text="--max-width '2048'"/>
+                <has_text text="--height '48'"/>
+                <has_text text="--max-width '1792'"/>
                 <has_text text="--weights-format 'safetensors'"/>
                 <has_text text="--epochs '1'"/>
             </assert_command>
@@ -1217,7 +1219,8 @@
                     <param name="recognition_arch" value="ppocrv6"/>
                     <param name="batch_size" value="3"/>
                     <section name="input_dimensions">
-                        <param name="max_width" value="2048"/>
+                        <param name="height" value="48"/>
+                        <param name="max_width" value="1792"/>
                     </section>
                     <conditional name="ppocrv6_variant">
                         <param name="variant" value="tiny"/>
@@ -1254,7 +1257,8 @@
                 <not_has_text text="--linetype"/>
                 <has_text text="--batch-size '3'"/>
                 <has_text text="--variant 'tiny'"/>
-                <has_text text="--max-width '2048'"/>
+                <has_text text="--height '48'"/>
+                <has_text text="--max-width '1792'"/>
                 <has_text text="--weights-format 'safetensors'"/>
                 <has_text text="--epochs '1'"/>
             </assert_command>
