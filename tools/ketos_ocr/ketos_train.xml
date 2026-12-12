@@ -1669,7 +1669,7 @@
                     <section name="input_dimensions">
                         <param name="max_width" value="2048"/>
                     </section>
-                    <param name="batch_size" value="1"/>
+                    <param name="batch_size" value="3"/>
                     <section name="optimization">
                         <conditional name="optimizer_settings">
                             <param name="optimizer" value="AdamW+Muon"/>
