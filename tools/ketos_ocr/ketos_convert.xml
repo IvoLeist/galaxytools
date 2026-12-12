@@ -1,0 +1,110 @@
+<tool id="ketos_convert" name="Ketos Convert" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>export Kraken checkpoints or combine compatible models</description>
+    <macros>
+        <import>macros.xml</import>
+    </macros>
+    <expand macro="requirements"/>
+    <expand macro="creators"/>
+    <command detect_errors="exit_code"><![CDATA[
+        #set $paths = []
+        #for $i, $entry in enumerate($models)
+            #set $path = 'model_' + str($i) + '.' + str($entry.kind)
+            #silent $paths.append($path)
+            ln -s '$entry.model' '$path' &&
+        #end for
+        #set $ext = 'mlmodel' if $weights_format == 'coreml' else 'safetensors'
+        ketos convert --weights-format '$weights_format' --output 'converted.$ext'
+        #for $path in $paths
+            '$path'
+        #end for
+        > '$report' &&
+        test -s 'converted.$ext' &&
+        mv 'converted.$ext' converted.weights
+    ]]></command>
+    <expand macro="env_vars"/>
+    <inputs>
+        <repeat name="models" title="Input model" min="1">
+            <param name="kind" type="select" label="Input file type" help="Choose the original file type even if Galaxy identifies the dataset as binary.">
+                <option value="ckpt">Lightning checkpoint (.ckpt)</option>
+                <option value="safetensors">Safetensors weights</option>
+                <option value="mlmodel">CoreML weights</option>
+            </param>
+            <param name="model" type="data" format="binary,safetensors,mlmodel" label="Kraken model"/>
+        </repeat>
+        <expand macro="export_format"/>
+    </inputs>
+    <outputs>
+        <data name="converted" format="safetensors" from_work_dir="converted.weights" label="${tool.name} on ${on_string}: model">
+            <change_format>
+                <when input="weights_format" value="coreml" format="mlmodel"/>
+            </change_format>
+        </data>
+        <data name="report" format="txt" label="${tool.name} on ${on_string}: report"/>
+    </outputs>
+    <tests>
+        <test>
+            <repeat name="models">
+                <param name="kind" value="ckpt"/>
+                <param name="model" value="ketos_segtrain_resume.ckpt" ftype="binary"/>
+            </repeat>
+            <output name="converted" ftype="safetensors">
+                <assert_contents>
+                    <has_size min="1000"/>
+                </assert_contents>
+            </output>
+            <output name="report" ftype="txt">
+                <assert_contents>
+                    <has_text text="converted.safetensors"/>
+                </assert_contents>
+            </output>
+        </test>
+        <test>
+            <repeat name="models">
+                <param name="kind" value="safetensors"/>
+                <param name="model" value="ketos_train_model.safetensors" ftype="safetensors"/>
+            </repeat>
+            <param name="weights_format" value="coreml"/>
+            <output name="converted" ftype="mlmodel">
+                <assert_contents>
+                    <has_size min="1000"/>
+                </assert_contents>
+            </output>
+        </test>
+        <test>
+            <repeat name="models">
+                <param name="kind" value="safetensors"/>
+                <param name="model" value="ketos_segtrain_model.safetensors" ftype="safetensors"/>
+            </repeat>
+            <repeat name="models">
+                <param name="kind" value="safetensors"/>
+                <param name="model" value="ketos_rotrain_model.safetensors" ftype="safetensors"/>
+            </repeat>
+            <assert_command>
+                <has_text text="'model_0.safetensors'"/>
+                <has_text text="'model_1.safetensors'"/>
+            </assert_command>
+            <output name="converted" ftype="safetensors">
+                <assert_contents>
+                    <has_size min="4000"/>
+                </assert_contents>
+            </output>
+        </test>
+        <test expect_failure="true">
+            <repeat name="models">
+                <param name="kind" value="safetensors"/>
+                <param name="model" value="invalid_model.bin" ftype="binary"/>
+            </repeat>
+        </test>
+    </tests>
+    <help><![CDATA[
+Export a single checkpoint, convert compatible weights, or bundle a segmentation
+model with separately trained reading order models. Add one input per model.
+For reading order, put the segmentation model first and use Safetensors.
+Match the class mappings used during training. Combining models preserves their
+individual tasks and does not average their weights.
+
+CoreML export requires a compatible VGSL model. Exported weights do not contain
+the optimizer state needed to resume training. Keep the original checkpoint.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

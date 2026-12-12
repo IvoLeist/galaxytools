@@ -1,0 +1,131 @@
+<tool id="ketos_rotrain" name="Ketos Rotrain" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>train reading order models for text lines or regions</description>
+    <macros>
+        <import>macros.xml</import>
+        <import>macros_for_testing.xml</import>
+    </macros>
+    <expand macro="requirements">
+        <requirement type="package" version="2.20.0">tensorboard</requirement>
+    </expand>
+    <expand macro="creators"/>
+    <command detect_errors="exit_code"><![CDATA[
+        #set $sets = [('training', $training_data.annotations)]
+        #if $training_data.validation.validation_source == 'explicit'
+            #silent $sets.append(('validation', $training_data.validation.annotations))
+        #elif len($training_data.annotations) < 2
+            echo 'Provide at least two pages for a split or supply explicit validation pages.' >&2;
+            exit 1;
+        #end if
+        #for $prefix, $pages in $sets
+            #for $i, $page in enumerate($pages)
+                ln -s '$page' '${prefix}_${i}.xml' &&
+                printf '%s\n' '${prefix}_${i}.xml' >> '${prefix}.lst' &&
+            #end for
+        #end for
+        #set $weights_format = 'safetensors'
+        @START_TRAINING@
+        rotrain --format-type xml --level '$train_opts.level'
+        #if $train_opts.initialization.source != 'resume'
+            #if $train_opts.reading_order
+                --reading-order '$train_opts.reading_order'
+            #end if
+            #if $train_opts.class_mapping_from_ckpt
+                --class-mapping-from-ckpt '$train_opts.class_mapping_from_ckpt'
+            #end if
+        #end if
+        @FINISH_TRAINING@
+    ]]></command>
+    <expand macro="env_vars"/>
+    <inputs>
+        <section name="training_data" title="Annotated pages" expanded="true">
+            <param name="annotations" type="data" multiple="true" format="alto,page.xml,xml" label="Training annotations" help="Select PAGE XML or ALTO files containing ordered lines or regions. Page images are unnecessary."/>
+            <expand macro="recognition_validation">
+                <param name="annotations" type="data" multiple="true" format="alto,page.xml,xml" label="Validation annotations"/>
+            </expand>
+        </section>
+        <section name="train_opts" title="Training options" expanded="true">
+            <expand macro="model_initialization"/>
+            <param argument="--level" type="select" label="Reading order level">
+                <option value="baselines">Text lines</option>
+                <option value="regions">Regions</option>
+            </param>
+            <param argument="--reading-order" type="text" optional="true" label="Reading order identifier" help="Leave empty to use element order. For an explicit order, provide its ID in the XML."/>
+            <param argument="--class-mapping-from-ckpt" type="data" format="binary" optional="true" label="Segmentation checkpoint for class mapping" help="Use a Ketos Segtrain checkpoint to align class indices before combining models. Resuming restores the saved mapping."/>
+            <expand macro="training_controls" batch_size="15000" lrate="0.001"/>
+        </section>
+        <expand macro="ketos_training_options"/>
+    </inputs>
+    <outputs>
+        <data name="best_model" format="safetensors" from_work_dir="best_model.weights" label="${tool.name} on ${on_string}: ${train_opts.level} reading order"/>
+        <expand macro="training_artifacts"/>
+    </outputs>
+    <tests>
+        <test>
+            <section name="training_data">
+                <param name="annotations" value="alto_nested_order.alto" ftype="alto"/>
+                <conditional name="validation">
+                    <param name="validation_source" value="explicit"/>
+                    <param name="annotations" value="page_prefixed.page.xml" ftype="page.xml"/>
+                </conditional>
+            </section>
+            <section name="train_opts">
+                <param name="class_mapping_from_ckpt" value="ketos_segtrain_resume.ckpt" ftype="binary"/>
+                <section name="stopping">
+                    <conditional name="stop_condition">
+                        <param name="quit" value="fixed"/>
+                        <param name="epochs" value="1"/>
+                    </conditional>
+                </section>
+            </section>
+            <assert_command>
+                <has_text text="--level 'baselines'"/>
+                <has_text text="--class-mapping-from-ckpt"/>
+                <has_text text="--evaluation-data validation.lst"/>
+            </assert_command>
+            <expand macro="check_training"/>
+        </test>
+        <test>
+            <section name="training_data">
+                <param name="annotations" value="input_binarized_ocr_output.alto,input_binarized_tiff_ocr_output.alto" ftype="alto"/>
+                <conditional name="validation">
+                    <param name="validation_source" value="training_data_split"/>
+                    <param name="partition" value="0.5"/>
+                </conditional>
+            </section>
+            <section name="train_opts">
+                <param name="level" value="regions"/>
+                <section name="stopping">
+                    <conditional name="stop_condition">
+                        <param name="quit" value="fixed"/>
+                        <param name="epochs" value="1"/>
+                    </conditional>
+                </section>
+            </section>
+            <assert_command>
+                <has_text text="--level 'regions'"/>
+                <has_text text="--partition '0.5'"/>
+            </assert_command>
+            <expand macro="check_training"/>
+        </test>
+        <test expect_failure="true">
+            <section name="training_data">
+                <param name="annotations" value="alto_nested_order.alto" ftype="alto"/>
+            </section>
+            <assert_stderr>
+                <has_text text="Provide at least two pages"/>
+            </assert_stderr>
+        </test>
+    </tests>
+    <help><![CDATA[
+Train a model to order lines or regions using geometry and class labels.
+Use pages with at least two elements at the selected level. Check the XML
+element order before using it as implicit ground truth. The automatic split
+operates on whole pages. For independent validation, provide held-out pages.
+
+To predict both levels, train once per level with the same segmentation
+class mapping. Use **Ketos Convert** to combine the segmentation model and
+the reading order weights into one Safetensors file for **Kraken Segment**.
+Standalone reading order weights cannot segment a page.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

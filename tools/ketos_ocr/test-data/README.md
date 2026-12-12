@@ -230,3 +230,17 @@ benchmark.
 
 Run these tests with `planemo test ketos_segtest.xml`. Kraken 7.3 includes
 the pixel-metric indexing fix, so the wrapper runs `ketos segtest` directly.
+
+## Reading order and pretraining
+
+`ketos_rotrain_model.safetensors` is the baseline reading order model from
+the first Ketos Rotrain test. To regenerate it, run one fixed epoch on
+`alto_nested_order.alto`, validate on `page_prefixed.page.xml`, and import
+the class mapping from `ketos_segtrain_resume.ckpt`. Save the best weights
+under the fixture name above. Ketos Convert combines these weights with
+`ketos_segtrain_model.safetensors` in its multi-model test.
+
+Ketos Pretrain uses a small recurrent VGSL network and two negative samples
+to keep the CPU tests short. The line-image test reuses one image for both
+sets to check staging without transcriptions. These fixtures test execution
+and file formats and are unsuitable for measuring accuracy.

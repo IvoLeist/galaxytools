@@ -1,4 +1,18 @@
 <macros>
+    <xml name="check_training" token_ftype="safetensors">
+        <output name="best_model" ftype="@FTYPE@">
+            <assert_contents>
+                <has_size min="1000"/>
+            </assert_contents>
+        </output>
+        <output name="report" ftype="txt">
+            <assert_contents>
+                <has_text text="Converting best model"/>
+                <not_has_text text="Invalid entry"/>
+            </assert_contents>
+        </output>
+        <output_collection name="checkpoints" type="list" count="1"/>
+    </xml>
     <xml name="compile_test_default_options">
         <param name="empty_lines" value="true"/>
         <param name="recordbatch_size" value="100"/>

@@ -1,0 +1,211 @@
+<tool id="ketos_pretrain" name="Ketos Pretrain" version="@TOOL_VERSION@+galaxy@VERSION_SUFFIX@" profile="@PROFILE@">
+    <description>pretrain a VGSL recognition model on untranscribed text lines</description>
+    <macros>
+        <import>macros.xml</import>
+        <import>macros_for_testing.xml</import>
+        <xml name="pretrain_data" tokens="type,formats,label">
+            <when value="@TYPE@">
+                <param name="datasets" type="data" multiple="true" format="@FORMATS@" label="Training @LABEL@"/>
+                <expand macro="recognition_validation">
+                    <param name="datasets" type="data" multiple="true" format="@FORMATS@" label="Validation @LABEL@"/>
+                </expand>
+            </when>
+        </xml>
+    </macros>
+    <expand macro="requirements">
+        <requirement type="package" version="2.20.0">tensorboard</requirement>
+    </expand>
+    <expand macro="creators"/>
+    <command detect_errors="exit_code"><![CDATA[
+        #set $stage_format = $training_data.format_type
+        #set $sets = [('training', $training_data)]
+        #if $training_data.validation.validation_source == 'explicit'
+            #silent $sets.append(('validation', $training_data.validation))
+        #end if
+        #for $stage_prefix, $source in $sets
+            #if $stage_format == 'xml'
+                #set $stage_input_source = $source.input_source
+                @STAGE_RECOGNITION_GROUND_TRUTH@
+                #for $path in $stage_paths
+                    printf '%s\n' '$path' >> '${stage_prefix}.lst' &&
+                #end for
+            #else
+                #for $i, $image in enumerate($source.datasets)
+                    #if $stage_format == 'path'
+                        @REJECT_MULTIPAGE_TIFF_BASED_ON_FILE_METADATA@
+                        ## Kraken's path parser requires nonempty text before PretrainDataModule disables text encoding.
+                        printf '.\n' > '${stage_prefix}_${i}.gt.txt' &&
+                    #end if
+                    ln -s '$image' '${stage_prefix}_${i}.${image.ext}' &&
+                    printf '%s\n' '${stage_prefix}_${i}.${image.ext}' >> '${stage_prefix}.lst' &&
+                #end for
+            #end if
+        #end for
+        #set $weights_format = $train_opts.weights_format
+        @START_TRAINING@
+        pretrain --format-type '$stage_format'
+        #if $train_opts.spec and $train_opts.initialization.source != 'resume'
+            --spec '$train_opts.spec'
+        #end if
+        #if $train_opts.initialization.source != 'resume'
+            --pad '$train_opts.pad' $train_opts.augment
+            #if $train_opts.linetype != 'auto'
+                --linetype '$train_opts.linetype'
+            #end if
+        #end if
+        --mask-width '$train_opts.mask_width' --mask-probability '$train_opts.mask_probability'
+        --num-negatives '$train_opts.num_negatives' --logit-temp '$train_opts.logit_temp'
+        @FINISH_TRAINING@
+    ]]></command>
+    <expand macro="env_vars"/>
+    <inputs>
+        <conditional name="training_data">
+            <param argument="--format-type" type="select" label="Input format">
+                <option value="path">Individual text line images</option>
+                <option value="binary">Compiled Arrow datasets</option>
+                <option value="xml">Page images paired with ALTO or PAGE XML</option>
+            </param>
+            <expand macro="pretrain_data" type="path" formats="png,jpg,tiff" label="line images"/>
+            <expand macro="pretrain_data" type="binary" formats="arrow" label="Arrow datasets"/>
+            <expand macro="training_data_input" format_type="xml" pair_label="page image/XML" annotation_format="xml,alto,page.xml" annotation_label="ALTO or PAGE XML annotation">
+                <expand macro="recognition_validation">
+                    <expand macro="paired_ground_truth_input" pair_label="validation page image/XML" annotation_format="xml,alto,page.xml" annotation_label="Validation annotation"/>
+                </expand>
+            </expand>
+        </conditional>
+        <section name="train_opts" title="Training options" expanded="true">
+            <expand macro="model_initialization"/>
+            <expand macro="export_format"/>
+            <param argument="--spec" type="text" optional="true" label="VGSL network specification" help="Leave empty for Kraken's default network. A custom network needs a recurrent encoder.">
+                <sanitizer>
+                    <valid initial="string.printable"><remove value="&apos;"/><remove value="&quot;"/><remove value="`"/></valid>
+                </sanitizer>
+            </param>
+            <expand macro="training_linetype">
+                <option value="auto" selected="true">Use input line type</option>
+            </expand>
+            <param argument="--pad" type="integer" min="0" value="16" label="Horizontal padding on each side in pixels"/>
+            <param argument="--augment" type="boolean" truevalue="--augment" falsevalue="--no-augment" checked="false" label="Augment training images"/>
+            <param argument="--mask-width" type="integer" min="1" value="4" label="Mask width in feature positions"/>
+            <param argument="--mask-probability" type="float" value="0.5" min="0" max="1" label="Mask probability">
+                <validator type="in_range" min="0" max="1" exclude_min="true" exclude_max="true"/>
+            </param>
+            <param argument="--num-negatives" type="integer" min="1" value="100" label="Negative samples per masked position"/>
+            <param argument="--logit-temp" type="float" min="0" value="0.1" label="Contrastive loss temperature">
+                <validator type="in_range" min="0" exclude_min="true"/>
+            </param>
+            <expand macro="training_controls" batch_size="1" lrate="0.000001"/>
+        </section>
+        <expand macro="ketos_training_options"/>
+    </inputs>
+    <outputs>
+        <expand macro="training_outputs" weights_param="train_opts.weights_format"/>
+    </outputs>
+    <tests>
+        <test>
+            <conditional name="training_data">
+                <param name="format_type" value="path"/>
+                <param name="datasets" value="compile_input_line.png" ftype="png"/>
+                <conditional name="validation">
+                    <param name="validation_source" value="explicit"/>
+                    <param name="datasets" value="compile_input_line.png" ftype="png"/>
+                </conditional>
+            </conditional>
+            <section name="train_opts">
+                <param name="spec" value="[1,48,0,1 Cr3,3,8 Mp2,2 S1(1x24)1,3 Lbx4]"/>
+                <param name="num_negatives" value="2"/>
+                <section name="stopping">
+                    <conditional name="stop_condition">
+                        <param name="quit" value="fixed"/>
+                        <param name="epochs" value="1"/>
+                    </conditional>
+                </section>
+            </section>
+            <assert_command>
+                <has_text text="training_0.gt.txt"/>
+                <has_text text="--evaluation-data validation.lst"/>
+                <has_text text="--num-negatives '2'"/>
+            </assert_command>
+            <expand macro="check_training"/>
+        </test>
+        <test>
+            <conditional name="training_data">
+                <param name="format_type" value="binary"/>
+                <param name="datasets" value="ketos_train_recognition.arrow" ftype="arrow"/>
+                <conditional name="validation">
+                    <param name="validation_source" value="training_data_split"/>
+                    <param name="partition" value="0.5"/>
+                </conditional>
+            </conditional>
+            <section name="train_opts">
+                <param name="spec" value="[1,48,0,1 Cr3,3,8 Mp2,2 S1(1x24)1,3 Lbx4]"/>
+                <param name="weights_format" value="coreml"/>
+                <param name="num_negatives" value="2"/>
+                <section name="stopping">
+                    <conditional name="stop_condition">
+                        <param name="quit" value="fixed"/>
+                        <param name="epochs" value="1"/>
+                    </conditional>
+                </section>
+            </section>
+            <assert_command>
+                <has_text text="--format-type 'binary'"/>
+                <not_has_text text=".gt.txt"/>
+            </assert_command>
+            <expand macro="check_training" ftype="mlmodel"/>
+        </test>
+        <test>
+            <conditional name="training_data">
+                <param name="format_type" value="xml"/>
+                <conditional name="input_source">
+                    <param name="source" value="repeat"/>
+                    <repeat name="ground_truth_pairs">
+                        <param name="image" value="input_binarized.png" ftype="png"/>
+                        <param name="annotation" value="alto_nested_order.alto" ftype="alto"/>
+                    </repeat>
+                </conditional>
+                <conditional name="validation">
+                    <param name="validation_source" value="explicit"/>
+                    <conditional name="input_source">
+                        <param name="source" value="repeat"/>
+                        <repeat name="ground_truth_pairs">
+                            <param name="image" value="input_binarized.png" ftype="png"/>
+                            <param name="annotation" value="page_prefixed.page.xml" ftype="page.xml"/>
+                        </repeat>
+                    </conditional>
+                </conditional>
+            </conditional>
+            <section name="train_opts">
+                <param name="spec" value="[1,48,0,1 Cr3,3,8 Mp2,2 S1(1x24)1,3 Lbx4]"/>
+                <param name="num_negatives" value="2"/>
+                <section name="stopping">
+                    <conditional name="stop_condition">
+                        <param name="quit" value="fixed"/>
+                        <param name="epochs" value="1"/>
+                    </conditional>
+                </section>
+            </section>
+            <assert_command>
+                <has_text text="training_0/annotation.xml"/>
+                <has_text text="validation_0/annotation.xml"/>
+            </assert_command>
+            <expand macro="check_training"/>
+        </test>
+    </tests>
+    <help><![CDATA[
+Learn visual features from text lines before supervised recognition training.
+No manual transcription is required. Supply cropped line images, compiled
+Arrow data, or page images paired with XML containing line geometry. For
+cropped lines the wrapper creates temporary placeholder text files to satisfy
+Kraken's input parser. The pretraining loss uses image features only.
+
+Use enough lines for both training and validation. Supply separate validation
+data to keep lines from the same document together. For short lines, reduce
+the mask width or number of negative samples.
+
+Use **Ketos Train** to start a new supervised run with the pretrained model
+and transcribed data. Reserve **Resume training** for continuing a previous
+pretraining run with the original inputs.
+    ]]></help>
+    <expand macro="citations"/>
+</tool>

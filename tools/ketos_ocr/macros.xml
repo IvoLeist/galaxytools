@@ -795,12 +795,117 @@
             <expand macro="recognition_training_data_params"/>
         </section>
     </xml>
+    <xml name="export_format">
+        <param argument="--weights-format" type="select" label="Exported model format">
+            <option value="safetensors" selected="true">Safetensors</option>
+            <option value="coreml">CoreML</option>
+        </param>
+    </xml>
+    <xml name="model_initialization">
+        <conditional name="initialization">
+            <param name="source" type="select" label="Initialization">
+                <option value="new">Train from scratch</option>
+                <option value="load">Start a new run from an existing model</option>
+                <option value="resume">Resume training</option>
+            </param>
+            <when value="new"/>
+            <when value="load">
+                <param name="model_type" type="select" label="Model file type">
+                    <option value="weights">Weights</option>
+                    <option value="checkpoint">Checkpoint</option>
+                </param>
+                <param name="model" type="data" format="binary,safetensors,mlmodel" label="Existing model or checkpoint"/>
+            </when>
+            <when value="resume">
+                <param name="checkpoint" type="data" format="binary" label="Checkpoint from this tool" help="Use the same inputs in the original order and the same validation setup. Kraken restores the saved data configuration. Set epochs to the total target across both runs."/>
+            </when>
+        </conditional>
+    </xml>
+    <xml name="training_controls" tokens="batch_size,lrate">
+        <param argument="--batch-size" type="integer" min="1" value="@BATCH_SIZE@" label="Batch size"/>
+        <param argument="--lrate" type="float" value="@LRATE@" min="0" label="Learning rate"/>
+        <expand macro="stop_condition" early_selected="true" fixed_selected="false"/>
+        <section name="optimization" title="Optimization" expanded="false">
+            <param argument="--optimizer" type="select" label="Optimizer">
+                <option value="AdamW">AdamW</option>
+                <option value="Adam">Adam</option>
+                <option value="SGD">SGD</option>
+                <option value="RMSprop">RMSprop</option>
+            </param>
+            <param argument="--schedule" type="select" label="Learning rate schedule">
+                <option value="cosine">Cosine</option>
+                <option value="constant">Constant</option>
+                <option value="exponential">Exponential</option>
+                <option value="step">Step</option>
+                <option value="reduceonplateau">Reduce on plateau</option>
+            </param>
+            <param argument="--warmup" type="integer" min="0" optional="true" label="Warmup samples" help="Leave empty to use the Kraken default."/>
+            <param argument="--weight-decay" type="float" min="0" value="0.01" label="Weight decay"/>
+            <param argument="--accumulate-grad-batches" type="integer" min="1" value="1" label="Accumulate gradients over this many batches"/>
+        </section>
+    </xml>
+    <token name="@START_TRAINING@"><![CDATA[
+        export TORCHDYNAMO_DISABLE="\${TORCHDYNAMO_DISABLE:-1}" &&
+        export TORCHINDUCTOR_CACHE_DIR="\${TORCHINDUCTOR_CACHE_DIR:-\$_GALAXY_JOB_TMP_DIR}" &&
+        @STAGE_INITIAL_MODEL@
+        mkdir -p model logs &&
+        ketos --device "\${KETOS_DEVICE:-cpu}" --workers "\${KETOS_WORKERS:-1}" --threads "\${KETOS_THREADS:-1}"
+        #if str($global_opts.precision.dtype) in ('16', 'bf16')
+            --precision '${global_opts.precision.dtype}-${global_opts.precision.mode}'
+        #else
+            --precision '${global_opts.precision.dtype}-true'
+        #end if
+        $global_opts.deterministic.mode
+        #if $global_opts.deterministic.mode == '--deterministic'
+            --seed '$global_opts.deterministic.seed'
+        #end if
+    ]]></token>
+    <token name="@FINISH_TRAINING@"><![CDATA[
+        --output model --weights-format '$weights_format'
+        --logger tensorboard --log-dir logs
+        #if $train_opts.initialization.source == 'load'
+            #if $train_opts.initialization.model_type == 'checkpoint'
+                --load initial_model.ckpt
+            #else
+                --load '$train_opts.initialization.model'
+            #end if
+        #elif $train_opts.initialization.source == 'resume'
+            --resume '$train_opts.initialization.checkpoint'
+        #end if
+        --training-data training.lst
+        #if $training_data.validation.validation_source == 'explicit'
+            --evaluation-data validation.lst
+        #else
+            --partition '$training_data.validation.partition'
+        #end if
+        --batch-size '$train_opts.batch_size' --lrate '$train_opts.lrate'
+        --optimizer '$train_opts.optimization.optimizer' --schedule '$train_opts.optimization.schedule'
+        --weight-decay '$train_opts.optimization.weight_decay'
+        --accumulate-grad-batches '$train_opts.optimization.accumulate_grad_batches'
+        #if str($train_opts.optimization.warmup) not in ('', 'None')
+            --warmup '$train_opts.optimization.warmup'
+        #end if
+        #set $stop = $train_opts.stopping.stop_condition
+        --freq '$train_opts.stopping.freq' --quit '$stop.quit'
+        #if $stop.quit == 'fixed'
+            --epochs '$stop.epochs' --min-epochs 0
+        #else
+            --min-epochs '$stop.min_epochs' --lag '$stop.lag' --min-delta '$stop.min_delta'
+        #end if
+        > training_report.txt 2>&1 || { status=\$?; cat training_report.txt >&2; exit "\$status"; };
+        cat training_report.txt;
+        @CAPTURE_TRAINING_OUTPUTS@;
+        test -s best_model.weights || { echo 'No best model was exported. Check validation data and frequency.' >&2; exit 1; }
+    ]]></token>
     <xml name="training_outputs" tokens="weights_param">
         <data name="best_model" format="safetensors" from_work_dir="best_model.weights" label="${tool.name} on ${on_string}: best model">
             <change_format>
                 <when input="@WEIGHTS_PARAM@" value="coreml" format="mlmodel"/>
             </change_format>
         </data>
+        <expand macro="training_artifacts"/>
+    </xml>
+    <xml name="training_artifacts">
         <data name="report" format="txt" from_work_dir="training_report.txt" label="${tool.name} on ${on_string}: report"/>
         <collection name="checkpoints" type="list" label="${tool.name} on ${on_string}: checkpoints">
             <discover_datasets pattern="(?P&lt;designation&gt;.+)\.ckpt" directory="model" format="binary"/>
