@@ -1647,9 +1647,8 @@
             </output>
             <output_collection name="checkpoints" type="list" count="1"/>
         </test>
-        <!-- TODO create an upstream issue for this -->
-        <!-- Muon/cosine requires a finite training duration. -->
-        <test expect_failure="true" expect_exit_code="1">
+        <!-- Muon with cosine scheduling supports early stopping without an epoch limit. -->
+        <test>
             <conditional name="training_data">
                 <param name="format_type" value="binary"/>
                 <param name="ground_truth" value="ketos_train_recognition.arrow" ftype="arrow"/>
@@ -1682,6 +1681,7 @@
                     <section name="stopping">
                         <conditional name="stop_condition">
                             <param name="quit" value="early"/>
+                            <param name="lag" value="1"/>
                         </conditional>
                     </section>
                 </conditional>
@@ -1696,11 +1696,16 @@
                 <has_text text="--quit 'early'"/>
                 <not_has_text text="--epochs"/>
             </assert_command>
-            <!-- The captured traceback is printed to stdout by the wrapper. -->
-            <assert_stdout>
-                <has_text text="OverflowError: cannot convert float infinity to integer"/>
-                <not_has_text text="Converting best model"/>
-            </assert_stdout>
+            <output name="best_model" ftype="safetensors">
+                <assert_contents>
+                    <has_size min="1000"/>
+                </assert_contents>
+            </output>
+            <output name="report" ftype="txt">
+                <assert_contents>
+                    <has_text text="Converting best model"/>
+                </assert_contents>
+            </output>
         </test>
         <!-- TODO create an upstream issue for this -->
         <!-- 1cycle requires an epoch count, absent with early stopping. -->

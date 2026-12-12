@@ -69,7 +69,7 @@
                 </conditional>
             </section>
             <section name="train_opts">
-                <param name="class_mapping_from_ckpt" value="ketos_segtrain_resume.ckpt" ftype="binary"/>
+                <param name="class_mapping_from_ckpt" value="ketos_segtrain_resume.ckpt" ftype="zip"/>
                 <section name="stopping">
                     <conditional name="stop_condition">
                         <param name="quit" value="fixed"/>

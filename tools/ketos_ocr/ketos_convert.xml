@@ -45,7 +45,7 @@
         <test>
             <repeat name="models">
                 <param name="kind" value="ckpt"/>
-                <param name="model" value="ketos_segtrain_resume.ckpt" ftype="binary"/>
+                <param name="model" value="ketos_segtrain_resume.ckpt" ftype="zip"/>
             </repeat>
             <output name="converted" ftype="safetensors">
                 <assert_contents>
